@@ -6,6 +6,9 @@
 
 autoload -U colors && colors
 
+# Over ssh from Ghostty, TERM=xterm-ghostty — fall back if this host lacks the terminfo.
+if [[ -n $SSH_CONNECTION ]] && ! infocmp "$TERM" >/dev/null 2>&1; then export TERM=xterm-256color; fi
+
 # Standard terminal line editing (the conventional default: backspace deletes
 # freely, arrows recall history, ^A/^E/^U/^W work). zsh only has two keymaps —
 # this "emacs" one is the normal default everywhere; the other is vi. Without
@@ -30,15 +33,24 @@ alias   clr="clear"
 
 # Utils
 alias   weather="curl -s wttr.in/Austin+TX | head -n 7 | tail -n 5"
-alias   battery="pmset -g batt"
 alias   clockf="date +%r"
 alias   clock="tty-clock -c -C 4 -t"
-alias   wordc="pbpaste | wc -w"
 alias   grip="grip --quiet -b"
-alias   scrot='screencapture ~/Desktop/$(date "+%m.%d-%H.%M.%S").png'
-alias   discord="open -a discord"
 alias   youtube-dl="yt-dlp"
-alias   mt="open http://monkeytype.com"
+if [[ $OSTYPE == darwin* ]]; then
+    alias   battery="pmset -g batt"
+    alias   wordc="pbpaste | wc -w"
+    alias   scrot='screencapture ~/Desktop/$(date "+%m.%d-%H.%M.%S").png'
+    alias   discord="open -a discord"
+    alias   mt="open http://monkeytype.com"
+    alias   removeDock="defaults write com.apple.dock autohide-delay -float 1000; killall Dock"
+    alias   fmail="open https://mail.google.com/mail/u/0/#inbox; open https://mail.google.com/mail/u/1/#inbox; open https://calendar.google.com/calendar/u/0/r"
+else
+    # headless Linux: no pasteboard — OSC52 sends text to the *laptop's* clipboard
+    # through ssh/tmux (Ghostty supports it; tmux needs set-clipboard on, set in .tmux.conf).
+    pbcopy()  { local b; b=$(base64 | tr -d '\n'); printf '\033]52;c;%s\a' "$b"; }
+    alias   open="xdg-open"
+fi
 
 function mkcd() {
     if [[ -z "$1" ]]; then
@@ -47,10 +59,6 @@ function mkcd() {
     fi
     mkdir -p "$1" && cd "$1"
 }
-
-# Shortcuts
-alias   removeDock="defaults write com.apple.dock autohide-delay -float 1000; killall Dock"
-alias   fmail="open https://mail.google.com/mail/u/0/#inbox; open https://mail.google.com/mail/u/1/#inbox; open https://calendar.google.com/calendar/u/0/r"
 
 # Python stuff
 alias pip="pip3"
@@ -254,7 +262,7 @@ alias ..="cd .."
 alias ...="cd ../.."
 alias path='print -l $path'       # one PATH entry per line
 alias reload="exec zsh"           # reload the shell cleanly
-alias ports="lsof -iTCP -sTCP:LISTEN -nP"   # what's listening
+if [[ $OSTYPE == darwin* ]]; then alias ports="lsof -iTCP -sTCP:LISTEN -nP"; else alias ports="ss -tlnp"; fi   # what's listening
 
 # zsh-syntax-highlighting must be sourced last so it wraps all ZLE widgets
 [ -f ~/.zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && \
