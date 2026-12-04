@@ -33,7 +33,8 @@ typeset -U path
 path=(
   "$HOME/.local/bin" "$HOME/.cargo/bin" /Library/TeX/texbin
   "$HOMEBREW_PREFIX/bin" "$HOMEBREW_PREFIX/sbin"
-  /usr/local/bin /usr/bin /bin /usr/sbin /sbin
+  /usr/local/bin /usr/local/sbin /usr/bin /bin /usr/sbin /sbin /usr/games /snap/bin
+  "$HOME/.local/share/dots-env/bin"   # Linux: conda-forge tools (last, so system git/tmux/vim win)
 )
 
 # Machine-local / work-specific environment: toolchain homes (JAVA_HOME,
